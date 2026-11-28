@@ -371,7 +371,7 @@ Used by: **`Facilitator`**
 
 ## Test Vectors
 
-Generated on 2026-10-01 against a live facilitator (`facilitator.pursekeeper.dev`, Node implementation) and the Nano main network. Every hash below can be checked on any Nano node or block explorer. V1 and V13 are real settled payments; V2 to V12 are `/verify` requests that broadcast nothing. V1 to V12 were generated on 2026-10-01, V13 on 2026-10-14 against the same facilitator after it took up the amount clause of check 10 (Previous Confirmation Check), V14 on 2026-10-27, V15 on 2026-10-28 (two real 1-raw sends, the second refused while the first was awaiting confirmation and settled unchanged once it was), and V16 on 2026-11-10 (`/verify` only, the V9 block with `accepted.amount` changed). The payer is an ordinary account funded for this purpose; `payTo` is a seller account. The capture of every request and response as sent and received is at [pursekeeper/api, examples/research/x402-vectors-2026-10-01.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vectors-2026-10-01.json) and, for V13, [examples/research/x402-vector-v13-2026-10-14.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v13-2026-10-14.json); for V15, [examples/research/x402-vector-v15-2026-10-28.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v15-2026-10-28.json); for V16, [examples/research/x402-vector-v16-2026-11-10.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v16-2026-11-10.json).
+Generated on 2026-10-01 against a live facilitator (`facilitator.pursekeeper.dev`, Node implementation) and the Nano main network. Every hash below can be checked on any Nano node or block explorer. V1 and V13 are real settled payments; V2 to V12 are `/verify` requests that broadcast nothing. V1 to V12 were generated on 2026-10-01, V13 on 2026-10-14 against the same facilitator after it took up the amount clause of check 10 (Previous Confirmation Check), V14 on 2026-10-27, V15 on 2026-10-28 (two real 1-raw sends, the second refused while the first was awaiting confirmation and settled unchanged once it was), V16 on 2026-11-10 (`/verify` only, the V9 block with `accepted.amount` changed), and V17 on 2026-11-28 (`/verify` only, the V9 block with the `network` fields changed). The payer is an ordinary account funded for this purpose; `payTo` is a seller account. The capture of every request and response as sent and received is at [pursekeeper/api, examples/research/x402-vectors-2026-10-01.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vectors-2026-10-01.json) and, for V13, [examples/research/x402-vector-v13-2026-10-14.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v13-2026-10-14.json); for V15, [examples/research/x402-vector-v15-2026-10-28.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v15-2026-10-28.json); for V16, [examples/research/x402-vector-v16-2026-11-10.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v16-2026-11-10.json); for V17, [examples/research/x402-vector-v17-2026-11-28.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v17-2026-11-28.json).
 
 The `invalidReason` and `errorReason` values are the ones this facilitator returned when the vectors were cut, before this document's Error Vocabulary existed; the vocabulary code each corresponds to is given beside it. Check numbers follow the Verification section of this document.
 
@@ -1159,6 +1159,105 @@ Response to the control (HTTP 200):
 ```
 
 [block_info] for the block's hash at the time of the run: `Block not found`.
+
+</details>
+
+### V17: a network name outside Supported Networks (check 3)
+
+Generated on 2026-11-28, `/verify` only; nothing was signed or broadcast for it. The block is the V9 and V10 block, unchanged (hash `F140BA7BDE81859A8E8B42753A40555458CC6173D8A6B8D77FB0C7C0CDD3E194`). In V17 and V17b `accepted.network` and `PaymentRequirements.network` are changed together, so the Network Mismatch Check (check 4) has nothing to refuse and the Network Supported Check answers. In V17c only `accepted.network` is changed: check 3 reads both fields and runs before check 4, so it answers there as well. The control row presents the same block with both fields `nano:mainnet`: the refusal then comes from check 12, because the payer's account has long since moved on. A facilitator that answers V17c with `error_network_mismatch` is running check 4 ahead of check 3; this one did until the day the vector was cut ([pursekeeper/api b71c51b](https://github.com/pursekeeper/api/commit/b71c51b)).
+
+| Vector | `accepted.network` | `PaymentRequirements.network` | Verification check that fails | `invalidReason` | Error Vocabulary |
+|---|---|---|---|---|---|
+| V17 | `nano:dev` (a name the node software knows; not listed) | `nano:dev` | 3 (Network Supported Check) | `requirements_unsupported` | `error_unsupported_network` |
+| V17b | `nano:*` (the literal string) | `nano:*` | 3 (Network Supported Check) | `requirements_unsupported` | `error_unsupported_network` |
+| V17c | `nano:dev` | `nano:mainnet` | 3 (Network Supported Check) | `requirements_unsupported` | `error_unsupported_network` |
+| control | `nano:mainnet` | `nano:mainnet` | 12 (Frontier Hash Check) | `frontier_moved` | `error_previous_not_frontier` |
+
+`nano:testnet` and `nano:betanet` are listed, so they pass check 3. Whether a facilitator then verifies them depends on which networks it serves, which is outside the scheme's checks. This facilitator lists only `nano:mainnet` at `/supported` and answers both with the same `requirements_unsupported` as V17 (both are in the capture). A facilitator built on `@x402/core` (2.32.0, run with a stand-in scheme: [script](https://github.com/pursekeeper/api/blob/main/examples/research/x402-core-registration-2026-11-28.js), [output](https://github.com/pursekeeper/api/blob/main/examples/research/x402-core-registration-2026-11-28.json)) that registered the scheme for one network throws `No facilitator registered for scheme: exact and network: nano:testnet` before the scheme is called; one that registered it for two or more Nano networks in one call hands every `nano:` name to the scheme, and check 3 is then what refuses `nano:dev`.
+
+<details>
+<summary>Requests and responses for V17</summary>
+
+`/verify` request for V17 (V17b and the control differ only in the two `network` fields; V17c has `"network": "nano:dev"` in `accepted` and `"network": "nano:mainnet"` in `paymentRequirements`):
+
+```json
+{
+  "x402Version": 2,
+  "paymentPayload": {
+    "x402Version": 2,
+    "resource": {
+      "url": "https://pursekeeper.dev/v1/echo?msg=vector",
+      "description": "returns what you sent (test your payment client)",
+      "mimeType": "application/json"
+    },
+    "accepted": {
+      "scheme": "exact",
+      "network": "nano:dev",
+      "asset": "XNO",
+      "amount": "1000000000000000000000000000",
+      "payTo": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+      "maxTimeoutSeconds": 60
+    },
+    "payload": {
+      "block": {
+        "type": "state",
+        "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+        "previous": "1D60903EFD920FA78746E18F08C021EE7B8155205709DF5A4125BBDCF96D0BEB",
+        "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+        "balance": "8787318189447476890320950701",
+        "link": "776E05C7A2D3B5887DCE7EB2831078FCCDB9AED77EC6B27CDC05550B07D744A3",
+        "link_as_account": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+        "signature": "37B0AFA22ACE7F4B7BFBEB49C3DAF84FF6EB32766DD9791027D948E0C422AF98358B923608EA11360C2C8548FCBE94E5D58F6CAF94186E6C39FF36A24B513A0F",
+        "work": "feec391ed40f8b85"
+      }
+    }
+  },
+  "paymentRequirements": {
+    "scheme": "exact",
+    "network": "nano:dev",
+    "asset": "XNO",
+    "amount": "1000000000000000000000000000",
+    "payTo": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+    "maxTimeoutSeconds": 60
+  }
+}
+```
+
+Response for V17 and V17b:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "requirements_unsupported",
+  "detail": "network must be nano:mainnet",
+  "payer": "",
+  "invalidMessage": "network must be nano:mainnet"
+}
+```
+
+Response for V17c:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "requirements_unsupported",
+  "detail": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet)",
+  "payer": "",
+  "invalidMessage": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet)"
+}
+```
+
+Response for the control:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "frontier_moved",
+  "detail": "block.previous is not the account frontier (A5E767685B0D5FFA19E80FCEE46A81630B132E80BB2040B0EEF2B0A839CB6B11)",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "block.previous is not the account frontier (A5E767685B0D5FFA19E80FCEE46A81630B132E80BB2040B0EEF2B0A839CB6B11)"
+}
+```
 
 </details>
 
