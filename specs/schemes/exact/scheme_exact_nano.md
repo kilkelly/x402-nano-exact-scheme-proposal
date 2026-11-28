@@ -1241,9 +1241,9 @@ Response for V17c:
 {
   "isValid": false,
   "invalidReason": "requirements_unsupported",
-  "detail": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet)",
+  "detail": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet); the requirements name nano:mainnet",
   "payer": "",
-  "invalidMessage": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet)"
+  "invalidMessage": "accepted.network is not one of the Supported Networks (nano:mainnet, nano:betanet, nano:testnet); the requirements name nano:mainnet"
 }
 ```
 
