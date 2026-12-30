@@ -455,7 +455,7 @@ Used by: **`Facilitator`**
 
 Generated on 2026-10-01 against a live facilitator (`facilitator.pursekeeper.dev`, Node implementation) and the Nano main network. Every hash below can be checked on any Nano node or block explorer. V1 and V13 are real settled payments; V2 to V12 are `/verify` requests that broadcast nothing. V1 to V12 were generated on 2026-10-01, V13 on 2026-10-14 against the same facilitator after it took up the amount clause of check 10 (Previous Confirmation Check), V14 on 2026-10-27, V15 on 2026-10-28 (two real 1-raw sends, the second refused while the first was awaiting confirmation and settled unchanged once it was), V16 on 2026-11-10 (`/verify` only, the V9 block with `accepted.amount` changed), and V17 on 2026-11-28 (`/verify` only, the V9 block with the `network` fields changed). The payer is an ordinary account funded for this purpose; `payTo` is a seller account. The capture of every request and response as sent and received is at [pursekeeper/api, examples/research/x402-vectors-2026-10-01.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vectors-2026-10-01.json) and, for V13, [examples/research/x402-vector-v13-2026-10-14.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v13-2026-10-14.json); for V15, [examples/research/x402-vector-v15-2026-10-28.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v15-2026-10-28.json); for V16, [examples/research/x402-vector-v16-2026-11-10.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v16-2026-11-10.json); for V17, [examples/research/x402-vector-v17-2026-11-28.json](https://github.com/pursekeeper/api/blob/main/examples/research/x402-vector-v17-2026-11-28.json).
 
-The `invalidReason` and `errorReason` values are the ones this facilitator returned when the vectors were cut, before this document's Error Vocabulary existed; the vocabulary code each corresponds to is given beside it. Check numbers follow the Verification section of this document.
+The `invalidReason` and `errorReason` values are the ones this facilitator returned when the vectors were cut, before this document's Error Vocabulary existed; the vocabulary code each corresponds to is given beside it. Since 2026-12-30 the facilitator answers with the vocabulary's names; the re-run of every stored request, the re-cut of V4, V5 and V8, and V18 and V19 are at the end of this section. Check numbers follow the Verification section of this document.
 
 ### Common inputs
 
@@ -1342,6 +1342,283 @@ Response for the control:
 ```
 
 </details>
+
+### Re-run of 2026-12-30: the facilitator answers with the Error Vocabulary's names
+
+On 2026-12-30 the facilitator that cut these vectors (`facilitator.pursekeeper.dev`, pursekeeper/api `1947e59`) moved its codes to this document's Error Vocabulary. `invalidReason` and `errorReason` now carry the vocabulary's names; the name it returned before is sent beside it as `legacyReason` through 2027-01-29. The responses printed under V2 to V17 above are the captures of their dates and are left as they were cut. Every stored request was presented again on 2026-12-30 at 15:58 UTC:
+
+| Vector | Route | Answer when cut | Answer on 2026-12-30 | `legacyReason` on 2026-12-30 | Same check as when cut |
+|---|---|---|---|---|---|
+| V2 | `/verify` | `block_already_exists` | `error_block_already_confirmed` | `block_already_exists` | yes |
+| V2 | `/settle` | `block_already_exists` | `error_block_already_confirmed` | `block_already_exists` | yes |
+| V3 | `/verify` | `invalid_signature` | `error_invalid_block` | `invalid_signature` | yes |
+| V4 | `/verify` | `amount_mismatch` | `error_previous_not_frontier` | `frontier_moved` | no: the frontier check answers first today |
+| V5 | `/verify` | `amount_mismatch` | `error_previous_not_frontier` | `frontier_moved` | no: the frontier check answers first today |
+| V6 | `/verify` | `invalid_payto` | `error_payto_link_mismatch` | `invalid_payto` | yes |
+| V7 | `/verify` | `frontier_moved` | `error_previous_not_frontier` | `frontier_moved` | yes |
+| V8 | `/verify` | `invalid_work` | `error_previous_not_frontier` | `frontier_moved` | no: the frontier check answers first today |
+| V9 | `/verify` | `requirements_mismatch` | `error_network_mismatch` | `requirements_mismatch` | yes |
+| V10 | `/verify` | `unsupported_x402_version` | `error_x402_version_not_supported` | `unsupported_x402_version` | yes |
+| V11 | `/verify` | `account_not_found` | `error_account_not_found` | `account_not_found` | yes |
+| V12 | `/verify` | `invalid_payto` | `error_payto_link_mismatch` | `invalid_payto` | yes |
+| V13 full price | `/verify` | `amount_mismatch` | `error_block_amount_mismatch` | `amount_mismatch` | yes |
+| V13 full price | `/settle` | `amount_mismatch` | `error_block_amount_mismatch` | `amount_mismatch` | yes |
+| V13 again at 1 raw | `/verify` | `block_already_exists` | `error_block_already_confirmed` | `block_already_exists` | yes |
+| V13 again at 1 raw | `/settle` | `block_already_exists` | `error_block_already_confirmed` | `block_already_exists` | yes |
+| V14 | `/verify` | `block_already_exists` | `error_block_already_confirmed` | `block_already_exists` | yes |
+| V16 | `/verify` | `requirements_mismatch` | `error_amount_mismatch` | `requirements_mismatch` | yes |
+| V16b | `/verify` | `requirements_mismatch` | `error_amount_mismatch` | `requirements_mismatch` | yes |
+| V16-control | `/verify` | `frontier_moved` | `error_previous_not_frontier` | `frontier_moved` | yes |
+| V17 | `/verify` | `requirements_unsupported` | `error_unsupported_network` | `requirements_unsupported` | yes |
+| V17b | `/verify` | `requirements_unsupported` | `error_unsupported_network` | `requirements_unsupported` | yes |
+| V17c | `/verify` | `requirements_unsupported` | `error_unsupported_network` | `requirements_unsupported` | yes |
+| V17-listed-testnet | `/verify` | `requirements_unsupported` | `error_unsupported_network` | `requirements_unsupported` | yes |
+| V17-listed-betanet | `/verify` | `requirements_unsupported` | `error_unsupported_network` | `requirements_unsupported` | yes |
+| V17-control | `/verify` | `frontier_moved` | `error_previous_not_frontier` | `frontier_moved` | yes |
+
+23 of the 26 calls answer from the check that answered when the vector was cut, under the vocabulary's name. V4, V5 and V8 do not: they were built on the payer's frontier of 2026-10-01, which has moved since, and this facilitator reads the frontier (check 12) before the balance (13) and the work (14). They are re-cut below on the frontier of 2026-12-30. V1 is the settlement itself and V15 needs two real sends inside one confirmation window; neither was run again. On V15's path (the payer's frontier is not confirmed) the facilitator's unit tests give `error_frontier_not_confirmed` with `legacyReason` `frontier_unconfirmed`; that is a test against a mocked node, not a capture.
+
+#### V4, V5 and V8 re-cut, and V18: the confirmed balance is below the amount (check 13, first clause)
+
+Built on the payer's frontier `83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB` (confirmed balance `65134612580736537979864990235`), each correctly signed, with valid work for that frontier except in V8. `/verify` only; nothing was broadcast. The send of V19 below was confirmed on the same frontier within seconds, so none of these four blocks can be broadcast any more: presented again after it, each answers `error_previous_not_frontier`.
+
+| Vector | Mutation from a valid block | Verification check that fails | `invalidReason` | `legacyReason` |
+|---|---|---|---|---|
+| V4 | balance = previous balance − amount + 1 (1 raw short) | 13 (Balance Check, second clause) | `error_block_amount_mismatch` | `amount_mismatch` |
+| V5 | balance = previous balance − 2 × amount (twice the amount) | 13 (Balance Check, second clause) | `error_block_amount_mismatch` | `amount_mismatch` |
+| V8 | work = 0000000000000001 | 14 (Work Difficulty Check) | `error_invalid_work` | `invalid_work` |
+| V18 | `accepted.amount` and `PaymentRequirements.amount` are the payer's confirmed balance plus 1 raw; the block sends the whole balance (balance = 0) | 13 (Balance Check, first clause) | `error_not_enough_balance` | `amount_mismatch` |
+
+V18 is new. Until 2026-12-30 this facilitator had no answer of its own for a payer whose balance is below the amount; such a payer was told its block sent the wrong amount.
+
+V4, block hash `D14B138FC985C401DA01FB1C63F4166957B1800C52C74A4F6FDB08F0098B1012`. `payload.block`:
+
+```json
+{
+  "type": "state",
+  "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "previous": "83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB",
+  "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+  "balance": "64134612580736537979864990236",
+  "link": "776E05C7A2D3B5887DCE7EB2831078FCCDB9AED77EC6B27CDC05550B07D744A3",
+  "link_as_account": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+  "signature": "DCE150CD044F62CCE64F363A7218C4AF0AD8BDAA2E3ECD32EF27D19EB078E6F4B287561FFADE4B1DF4769661C33843D99A846AC9732B1BEBCF81397CE21A7408",
+  "work": "73eab132f2ae1d8d"
+}
+```
+
+`/verify` response:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "error_block_amount_mismatch",
+  "legacyReason": "amount_mismatch",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "block sends 999999999999999999999999999 raw; 1000000000000000000000000000 raw required"
+}
+```
+
+V5, block hash `E302C96FEE12429E63111B76A3A4ABF6D417C18AD7703F4555D746C0BE529AB5`. `payload.block`:
+
+```json
+{
+  "type": "state",
+  "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "previous": "83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB",
+  "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+  "balance": "63134612580736537979864990235",
+  "link": "776E05C7A2D3B5887DCE7EB2831078FCCDB9AED77EC6B27CDC05550B07D744A3",
+  "link_as_account": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+  "signature": "A5B9E03E7DC0FBF39C7202BA79A21F95F2D960B4431C4578433F981842FC81126852C351AAFB613F84BEAEBDA5FADA0A26094405D10F8216619530706839F00C",
+  "work": "73eab132f2ae1d8d"
+}
+```
+
+`/verify` response:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "error_block_amount_mismatch",
+  "legacyReason": "amount_mismatch",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "block sends 2000000000000000000000000000 raw; exactly 1000000000000000000000000000 raw required (overpayment is not credited on this path)"
+}
+```
+
+V8, block hash `4444BF3A85B80A8F0269D4E74EBE864695FEEBF77C2D9F6B415FE00D02D2E5DD`. `payload.block`:
+
+```json
+{
+  "type": "state",
+  "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "previous": "83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB",
+  "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+  "balance": "64134612580736537979864990235",
+  "link": "776E05C7A2D3B5887DCE7EB2831078FCCDB9AED77EC6B27CDC05550B07D744A3",
+  "link_as_account": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+  "signature": "252AA94C7BB224DE148D96FDB4FC8BF69879C1808B0B5E9D8E5498CB3BD820D46943359426949BAB5C328053ACE93C3932CD45B69B7D1B021AAA1097AF153007",
+  "work": "0000000000000001"
+}
+```
+
+`/verify` response:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "error_invalid_work",
+  "legacyReason": "invalid_work",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "work 0000000000000001 does not cover block.previous 83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB at the send threshold fffffff800000000 (work is computed over the previous block hash, never over the new block's own hash)"
+}
+```
+
+V18, block hash `03AA27EA3A99498ED9EDD25F2289FA818249CAB039E643ECC0E70A06D0328A0D`. `payload.block` and the amount on both sides:
+
+```json
+{
+  "amount": "65134612580736537979864990236",
+  "block": {
+    "type": "state",
+    "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+    "previous": "83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB",
+    "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+    "balance": "0",
+    "link": "776E05C7A2D3B5887DCE7EB2831078FCCDB9AED77EC6B27CDC05550B07D744A3",
+    "link_as_account": "nano_1xug1q5t7nxoj3ywwzokiea9jz8fq8qfgzp8pbyfr3co3e5xgj755uofu8ue",
+    "signature": "4E13AC4FF1AA7123A84A2FC8D1D51CC9671E7C5B2D736EAC80CF56436A97BFD60D7C1C143DF018850AFE51D822BEADFB1D8F165F5F8DED06C17D599FC12DE40F",
+    "work": "73eab132f2ae1d8d"
+  }
+}
+```
+
+`/verify` response:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "error_not_enough_balance",
+  "legacyReason": "amount_mismatch",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "payer balance 65134612580736537979864990235 raw is below the required 65134612580736537979864990236 raw"
+}
+```
+
+The `PaymentRequirements`, `resource` and envelope of V4, V5 and V8 are those under **Common inputs**; V18 differs in `amount` alone.
+
+### V19: a second settlement attempt after the poll ran out
+
+One real send of 1 raw (block `7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8`) from the test client to another account derived from the same test seed, an internal move. It was settled on a local instance of the facilitator's code (pursekeeper/api `1947e59`) with two settings the public instance does not run. First, this document's rule for a later attempt at a block the facilitator broadcast itself (a switch in the code, `FACILITATOR_SECOND_ATTEMPT=strict`): the public instance still answers `success: true` once on such an attempt and will until this document is merged. Second, a poll budget of one millisecond (`maxTimeoutSeconds: 0.001`, no wait before the first poll), so that the first attempt ends before the block is confirmed. The node reported the block confirmed 563 ms after the first attempt started.
+
+| Time (UTC) | Call | `errorReason` / `invalidReason` | `legacyReason` | `transaction` | Node's `confirmed` for the block after the call |
+|---|---|---|---|---|---|
+| 15:58:57.190 | `/settle`, first attempt | `settlement_pending` | `confirmation_timeout` | `7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8` | `false` |
+| 15:58:57.231 | `/settle` again at once | `settlement_pending` | `block_awaiting_confirmation` | `7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8` | `false` |
+| 15:58:57.753 | `/verify` after confirmation | `error_block_already_confirmed` | `block_already_exists` | not a field of a `/verify` response | `true` |
+| 15:58:57.767 | `/settle` after confirmation | `error_block_already_confirmed` | `block_already_exists` | `7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8` | `true` |
+| 15:58:57.778 | `/settle` once more | `error_block_already_confirmed` | `block_already_exists` | `7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8` | `true` |
+
+No attempt answered `success: true`. The first is _Scenario 3_ with the hash; the later `/settle` calls are _Scenario 2_ with the hash and the `/verify` is _Scenario 5_, so whether to deliver is decided by the **`Resource Server`**'s own record of hashes served, as this document says.
+
+Request body of all five calls:
+
+```json
+{
+  "x402Version": 2,
+  "paymentPayload": {
+    "x402Version": 2,
+    "resource": {
+      "url": "https://example.invalid/second-attempt-vector",
+      "description": "test vector, no resource",
+      "mimeType": "application/json"
+    },
+    "accepted": {
+      "scheme": "exact",
+      "network": "nano:mainnet",
+      "asset": "XNO",
+      "amount": "1",
+      "payTo": "nano_1imzysweb4mbuek7x9xwoyjgxffm4ze7jtzwdxad3j69toy7dged8595oiq6",
+      "maxTimeoutSeconds": 0.001
+    },
+    "payload": {
+      "block": {
+        "type": "state",
+        "account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+        "previous": "83B398EF77DBF8B06258E712B5BE8BCEE1A9CC23A57D41A76A1AA73BB1B8C9EB",
+        "representative": "nano_3arg3asgtigae3xckabaaewkx3bzsh7nwz7jkmjos79ihyaxwphhm6qgjps4",
+        "balance": "65134612580736537979864990234",
+        "link": "427FF678C48A69DB245E9FBCAFA2EEB5B317D858EBFC5F50B0C487D57C55B98B",
+        "link_as_account": "nano_1imzysweb4mbuek7x9xwoyjgxffm4ze7jtzwdxad3j69toy7dged8595oiq6",
+        "signature": "47CDAAC7DCD90F8DB3EE607BED88AF09443EAEA8249A6FD1E547A142524E0EEC4213B4601F1353411F3DB6F4C850189B8724FAECF355901AA5E15F1AE5A3F708",
+        "work": "73eab132f2ae1d8d"
+      }
+    }
+  },
+  "paymentRequirements": {
+    "scheme": "exact",
+    "network": "nano:mainnet",
+    "asset": "XNO",
+    "amount": "1",
+    "payTo": "nano_1imzysweb4mbuek7x9xwoyjgxffm4ze7jtzwdxad3j69toy7dged8595oiq6",
+    "maxTimeoutSeconds": 0.001
+  }
+}
+```
+
+First `/settle` response:
+
+```json
+{
+  "success": false,
+  "errorReason": "settlement_pending",
+  "legacyReason": "confirmation_timeout",
+  "transaction": "7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8",
+  "network": "nano:mainnet",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "errorMessage": "block 7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8 was processed but not confirmed within the timeout; it may still confirm: retry the same /settle (answered from the chain by this facilitator for 24 hours) or check block_info"
+}
+```
+
+`/settle` response after confirmation:
+
+```json
+{
+  "success": false,
+  "errorReason": "error_block_already_confirmed",
+  "legacyReason": "block_already_exists",
+  "transaction": "7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8",
+  "network": "nano:mainnet",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "errorMessage": "block already on the chain and confirmed (hash 7DB14D0D2E9EE11269D83F33626C300447CD04FEE008582963D8C5E8A3BBA1D8, broadcast through this facilitator)"
+}
+```
+
+`/verify` response after confirmation:
+
+```json
+{
+  "isValid": false,
+  "invalidReason": "error_block_already_confirmed",
+  "legacyReason": "block_already_exists",
+  "payer": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "invalidMessage": "block already on the chain and confirmed"
+}
+```
+
+Block as the node holds it afterwards:
+
+```json
+{
+  "confirmed": "true",
+  "height": "216",
+  "amount": "1",
+  "subtype": "send",
+  "block_account": "nano_1i3y944esngqw6wb6ia68dotj4yuqctch9kx8ct65twt8ewi4rdcfgax7ggf",
+  "local_timestamp": "1798646337"
+}
+```
 
 ## Appendix
 
